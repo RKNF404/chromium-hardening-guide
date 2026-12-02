@@ -391,3 +391,8 @@ enabled = true
 
 # [project.plugins.offline]
 # enabled = true
+
+[project.plugins.git-authors]
+show_email_address = false
+sort_authors_by = 'contribution'
+# href = "https://github.com/{name}"
