@@ -18,6 +18,9 @@ To get a summary of how to use the script, you can run the script by running in 
 
 Just running the script without any arguments will automatically parse the `Configuration.config` file in the same working directory, include all configurations, and prompt for all optional configurations. It will also detect what platform the script is being run on and produce the configuration formats and include platform-specific configs as well (most notably for Windows).
 
+!!! note
+    The script will create a `policy` folder and a `flag` folder wherever you put the script. The policy and flag files you need will be in those folders.
+
 ### :lucide-code: Arguments
 
 Currently, there are a few arguments the script takes (these can be viewed with the help command above, this will go in-depth).
@@ -60,8 +63,20 @@ If something is going wrong, the script should tell you almost exactly what. If 
     For policies, simply double click the `hardening-guide-policy.reg` file, it will give you some warnings and prompt you for administrator rights. Please be cautious the file is correct and properly formatted, it should never modify any registry entries outside of the Chrome policy paths.
 
 === ":material-linux: Linux"
+    To apply the policies for Google Chrome, make the policy folders by running the following **as root**:
+    ```bash
+    mkdir -p /etc/opt/chrome/policies/{managed,recommended}
+    ```
 
-    (WIP)
+    For other Chromium-based browsers, make these policy folders instead:
+
+    ```bash
+    mkdir -p /etc/chromium/policies/{managed,recommended}
+    ```
+
+    Then copy `80-hardening-guide-policy.json` to `/etc/opt/chrome/policies/managed` for Chrome or `/etc/chromium/policies/managed` for other Chromium-based browsers.
+
+    There currently isn't a great way to persist flags on Linux, you'll need to create your own shell script to apply them and then make a .desktop file that loads this script.
 
 === ":material-apple: MacOS"
 
