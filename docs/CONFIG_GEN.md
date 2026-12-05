@@ -19,7 +19,7 @@ To get a summary of how to use the script, you can run the script by running in 
 Just running the script without any arguments will automatically parse the `Configuration.config` file in the same working directory, include all configurations, and prompt for all optional configurations. It will also detect what platform the script is being run on and produce the configuration formats and include platform-specific configs as well (most notably for Windows).
 
 !!! note
-    The script will create a `policy` folder and a `flag` folder wherever you put the script. The policy and flag files you need will be in those folders.
+    The script will create a `policy` folder and a `flags` folder wherever you put the script. The policy and flag files you need will be in those folders.
 
 ### :lucide-code: Arguments
 
