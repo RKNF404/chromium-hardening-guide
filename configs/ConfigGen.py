@@ -192,12 +192,25 @@ def ParseConfig(data, args, parser):
         ):
             filteredData[e] = data[e]
 
+    # Filter out by type (policy/commandline)
+    tempFiltData = dict(filteredData)
+    for e in filteredData:
+        configEntry = filteredData[e]['Configs']
+        tempEntry = dict(configEntry)
+        for c in configEntry:
+            if not TypeMatch(configEntry[c], args.type):
+                del tempEntry[c]
+        configEntry = tempEntry
+        if len(configEntry) == 0:
+            del tempFiltData[e]
+    filteredData = tempFiltData
+
     # Find all potentially negated configs, figure out if they are actually negated later
     tempFiltData = dict(filteredData)
     for e in filteredData:
         configEntry = filteredData[e]['Configs']
         for c in configEntry:
-            if 'OPTIONAL' not in filteredData[e]['Tags'] and 'Negates' in configEntry[c] and TypeMatch(configEntry[c], args.type):
+            if 'OPTIONAL' not in filteredData[e]['Tags'] and 'Negates' in configEntry[c]:
                 for n in configEntry[c]['Negates']:
                     if n in tempFiltData:
                         del tempFiltData[n]
@@ -263,7 +276,7 @@ def ParseConfig(data, args, parser):
         for e in filteredData:
             configEntry = filteredData[e]['Configs']
             for c in configEntry:
-                if 'OPTIONAL' in filteredData[e]['Tags'] and 'Negates' in configEntry[c] and TypeMatch(configEntry[c], args.type):
+                if 'OPTIONAL' in filteredData[e]['Tags'] and 'Negates' in configEntry[c]:
                     for n in configEntry[c]['Negates']:
                         if n in tempFiltData:
                             del tempFiltData[n]
