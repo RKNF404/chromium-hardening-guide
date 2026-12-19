@@ -45,14 +45,14 @@ Files = {
     'windows_policy': 'policy/hardening-guide-policy.reg',
 }
 
-def ArgsParserOverrides(args):
+def ArgsParserOverrides(args: argparse.Namespace) -> argparse.Namespace:
     # Windows only uses generic format since that's what ChromeWrapper uses
     if args.system == Systems['win']:
         args.format = FlagFileFormats['gen']
     return args
 
 # Parse input file into a dictionary structure
-def ParseConfigFile(dbFile):
+def ParseConfigFile(dbFile: str) -> dict:
     data = {}
     with open(dbFile, 'r') as configData:
         try:
@@ -63,7 +63,7 @@ def ParseConfigFile(dbFile):
     return data
 
 # Generate flags file
-def WriteFlagsFile(fileFormat, flags):
+def WriteFlagsFile(fileFormat: str, flags: list) -> None:
     if not os.path.exists('flags'):
         os.makedirs('flags')
     with open(Files['flags'], 'w') as flagsOutput:
@@ -74,8 +74,8 @@ def WriteFlagsFile(fileFormat, flags):
     return
 
 # Generate Linux policy file
-# Recommend here will determine if the policies should be separated, if true they will be
-def WriteJsonPolicy(recommend, policies, recommendedPolicies):
+# Recommend here will determine if the policies should be separated
+def WriteJsonPolicy(recommend: bool, policies: dict, recommendedPolicies: dict) -> None:
     if not recommend:
         policies.update(recommendedPolicies)
     else:
@@ -91,8 +91,8 @@ def WriteJsonPolicy(recommend, policies, recommendedPolicies):
         json.dump(policies, policyOutput, indent=4)
     return
 
-# Convert python typed inputs into
-def ConvertToRegValue(value):
+# Convert python typed inputs into reg values
+def ConvertToRegValue(value) -> str:
     vt = type(value)
     if vt is int or vt is bool:
         return "dword:%0.8X" % value
@@ -103,7 +103,7 @@ def ConvertToRegValue(value):
         return '""'
 
 # Generate a reg policy file for Windows
-def WriteRegPolicy(recommend, policies, recommendedPolicies):
+def WriteRegPolicy(recommend: bool, policies: dict, recommendedPolicies: dict) -> None:
     if not recommend:
         policies.update(recommendedPolicies)
     if not os.path.exists('policy'):
@@ -124,7 +124,7 @@ def WriteRegPolicy(recommend, policies, recommendedPolicies):
     return
 
 # Generate MacOS policy file
-def WritePlistPolicy(recommend, policies, recommendedPolicies):
+def WritePlistPolicy(recommend: bool, policies: dict, recommendedPolicies: dict) -> None:
     if not recommend:
         policies.update(recommendedPolicies)
     else:
@@ -158,10 +158,10 @@ def WritePlistPolicy(recommend, policies, recommendedPolicies):
     return
 
 # Check if a certain config has a certain tag
-def TagMatch(confEntry, tag):
+def TagMatch(confEntry: dict, tag: str) -> bool:
     return not tag or tag.upper() in (t.upper() for t in confEntry['Tags'])
 
-def TypeMatch(confEntry, confOption):
+def TypeMatch(confEntry: dict, confOption: str) -> bool:
     confType = confEntry['Type']
     retDict = {
         ConfigOptions['all']: True,
@@ -171,7 +171,7 @@ def TypeMatch(confEntry, confOption):
     return retDict[confOption]
 
 # General parsing and filtering
-def ParseConfig(data, args, parser):
+def ParseConfig(data: dict, args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     filteredData = {}
     optionalConfigs = []
 
